@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频 → G1 跳舞</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>视频 → G1 跳舞</h1>
+    <p class="sub">上传一段视频，转成 G1 的参考动作，先在网页里看一遍，再让机器人跳。</p>
+  </div>
+  <button id="btnCfg" class="ghost">连接配置</button>
+</header>
+
+<section id="cfgPanel" class="cfg hidden">
+  <div class="cfg-grid">
+    <fieldset>
+      <legend>转换机 .15（GPU，跑视频提取）</legend>
+      <label>IP <input id="cf-train-ip" placeholder="192.168.x.x"></label>
+      <label>用户名 <input id="cf-train-user"></label>
+      <label>密码 <input id="cf-train-password" type="password"></label>
+      <label>代码目录 <input id="cf-train-dest"></label>
+    </fieldset>
+    <fieldset>
+      <legend>机器人 .46（跑 SONIC 部署）</legend>
+      <label>IP <input id="cf-robot-ip" placeholder="192.168.x.x"></label>
+      <label>用户名 <input id="cf-robot-user"></label>
+      <label>密码 <input id="cf-robot-password" type="password"></label>
+      <label>部署目录 <input id="cf-robot-deploy_dir"></label>
+      <label>网卡 <input id="cf-robot-iface"></label>
+    </fieldset>
+  </div>
+  <div class="cfg-foot">
+    <span>提取环境的 Python / 仓库路径在 <code>configs/console.json</code> 里改。</span>
+    <button id="btnCfgSave" class="primary small">保存</button>
+  </div>
+</section>
+
+<nav class="steps">
+  <div class="step active" data-step="1"><b>1</b> 上传视频</div>
+  <div class="step" data-step="2"><b>2</b> 解析</div>
+  <div class="step" data-step="3"><b>3</b> 演示</div>
+  <div class="step" data-step="4"><b>4</b> 演出</div>
+</nav>
+
+<main>
+
+  <section class="card" id="card1">
+    <h2>选一段视频</h2>
+    <p class="hint">单人、全身入镜、60 秒以内。抖音下载下来的原片直接传就行。</p>
+    <div id="drop" class="drop">
+      <input type="file" id="file" accept="video/*" hidden>
+      <div class="drop-inner">
+        <span>把视频拖到这里，或者</span>
+        <button id="btnPick" class="ghost small">选择文件</button>
+      </div>
+      <div id="fileName" class="file-name"></div>
+    </div>
+    <button id="btnUpload" class="primary" disabled>上传并开始解析</button>
+  </section>
+
+  <section class="card" id="card2">
+    <h2>解析成参考动作</h2>
+    <p class="hint">本机抽音轨 → .15 上 GEM-X / GVHMR 提人体 → SOMA 重定向 → <code>ref29.csv</code>。这一步要几分钟，取决于视频长度和 GPU。</p>
+    <div id="parseState" class="state">等上传</div>
+    <pre id="parseLog" class="log"></pre>
+    <div id="parseProducts" class="kv"></div>
+  </section>
+
+  <section class="card" id="card3">
+    <h2>先看一遍</h2>
+    <p class="hint">左边是原视频，右边是 ref29 经 G1 正运动学算出来的骨架。同一条播放轴，动作对不上一眼就能看出来。</p>
+    <div class="preview">
+      <div class="pane">
+        <div class="pane-title">原视频</div>
+        <video id="video" playsinline preload="metadata"></video>
+      </div>
+      <div class="pane">
+        <div class="pane-title">G1 参考动作</div>
+        <canvas id="skel"></canvas>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnPlay" class="ghost small">播放</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+      <span id="time" class="mono">0.00 / 0.00 s</span>
+    </div>
+  </section>
+
+  <section class="card" id="card4">
+    <h2>上机器人演出</h2>
+    <p class="warn">下发动作前，确认机器人已吊装、周围没人、急停在手边。这一步会接管运控并写关节指令。</p>
+    <div class="row">
+      <button id="btnPrecheck" class="ghost small">刷新预检</button>
+      <span id="precheckHint" class="hint">点一下检查素材和两端机器。</span>
+    </div>
+    <div id="checks" class="checks"></div>
+    <label class="confirm"><input type="checkbox" id="confirm"> 我确认现场安全，允许下发动作</label>
+    <div class="actions">
+      <button id="btnShow" class="primary" disabled>在 G1 上演出</button>
+      <button id="btnEstop" class="danger" disabled>急停</button>
+    </div>
+    <div id="showState" class="state"></div>
+    <pre id="showNotes" class="log small"></pre>
+  </section>
+
+</main>
+
+<footer>
+  <span>视频 →（.15）ref29 →（本机 50 Hz ZMQ）→（.46 SONIC）→ G1 DDS</span>
+  <span>控制台只发参考流，不写 DDS。</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

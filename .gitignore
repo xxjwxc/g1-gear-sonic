@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# 上传的视频、提取产物、日志：本机数据，不进仓库
+data/uploads/*
+!data/uploads/.gitkeep
+logs/
+*.log
+out/
+
+# 权重文件很大，按 README 自行下载后放到 models/
+models/*
+!models/.gitkeep
+
+.venv/
+.DS_Store
+.workbuddy/
