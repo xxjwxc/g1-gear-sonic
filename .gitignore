@@ -15,3 +15,6 @@ models/*
 .venv/
 .DS_Store
 .workbuddy/
+
+# 连接配置包含 IP、账号和密码，只保留在本机
+configs/console.json
